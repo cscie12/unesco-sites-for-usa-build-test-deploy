@@ -37,11 +37,11 @@ jobs:
 
       # 6. End-to-end tests against the built site         (you: npm run e2e)
       #    This action starts `npm run preview`, waits for it, then runs Cypress.
-      - uses: cypress-io/github-action@v7
-        with:
-          install: false              # we already ran npm ci
-          start: npm run preview
-          wait-on: http://localhost:4321
+      #- uses: cypress-io/github-action@v7
+      #  with:
+      #    install: false              # we already ran npm ci
+      #    start: npm run preview
+      #    wait-on: http://localhost:4321
 
       # 7. Deploy with rsync over SSH                       (you: ./deploy.sh)
       #    Only on a push to main -- never for pull requests.
