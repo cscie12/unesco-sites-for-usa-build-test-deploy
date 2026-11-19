@@ -1,0 +1,70 @@
+---
+// This code runs at BUILD time (on your laptop or in GitHub Actions),
+// not in the visitor's browser. Look in dist/index.html after `npm run build`:
+// the whole table is already there as plain HTML.
+import sites from '../data/sites.json';
+import NearestSites from '../components/NearestSites.vue';
+
+const sorted = [...sites].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+const builtAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UNESCO World Heritage Sites in the US</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 60rem;
+        margin: 0 auto;
+        padding: 1rem;
+        line-height: 1.5;
+        color: #222;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        text-align: left;
+        padding: 0.4rem 0.5rem;
+        border-bottom: 1px solid #ddd;
+      }
+      footer {
+        margin-top: 2rem;
+        font-size: 0.85rem;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>UNESCO World Heritage Sites in the United States</h1>
+    <p>There are <span data-cy="site-count">{sites.length}</span> sites on the list.</p>
+
+    <!-- A Vue "island": the only JavaScript shipped to the browser. -->
+    <NearestSites client:load sites={sites} />
+
+    <h2>All sites</h2>
+    <table data-cy="site-table">
+      <thead>
+        <tr><th>Year</th><th>Site</th><th>Location</th><th>Type</th></tr>
+      </thead>
+      <tbody>
+        {sorted.map((site) => (
+          <tr>
+            <td>{site.year}</td>
+            <td>{site.name}</td>
+            <td>{site.state}</td>
+            <td>{site.type}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <footer>
+      Built {builtAt} UTC. Coordinates are approximate; multi-location sites use one representative point.
+    </footer>
+  </body>
+</html>
