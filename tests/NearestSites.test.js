@@ -23,7 +23,7 @@ describe('<NearestSites>', () => {
     expect(wrapper.find('[data-cy="results"]').exists()).toBe(false);
   });
 
-  it('lists the 3 nearest sites when a city is picked', async () => {
+  it('lists the 5 nearest sites when a city is picked', async () => {
     const wrapper = mount(NearestSites, { props: { sites } });
 
     await wrapper.find('[data-cy="city-select"]').setValue('Boston, MA');

@@ -36,7 +36,7 @@ describe('findNearest', () => {
   });
 
   it('returns only as many as requested', () => {
-    expect(findNearest(sites, boston, 1)).toHaveLength(1);
+    expect(findNearest(sites, boston, 2)).toHaveLength(2);
   });
 
   it('adds a miles property to each result', () => {
