@@ -4,6 +4,17 @@
 // 3. npm run cy:open          (in another terminal: interactive)
 //    or just: npm run e2e     (does 2 + headless run for you)
 
+// WAIT FOR VUE: Astro sends the page as plain HTML first, then loads Vue
+// and "hydrates" the <NearestSites client:load> island (attaches the click
+// and change handlers). Until that happens the button is just a picture of
+// a button -- clicking it does nothing. On a fast laptop hydration finishes
+// before Cypress clicks; on a slower GitHub runner it sometimes doesn't, and
+// the test fails "randomly". Astro removes the island's `ssr` attribute when
+// hydration is done, so we wait for that before touching the controls.
+function waitForVue() {
+  cy.get('astro-island').should('not.have.attr', 'ssr');
+}
+
 describe('UNESCO US home page', () => {
   it('lists every site in the table', () => {
     cy.visit('/');
@@ -14,6 +25,7 @@ describe('UNESCO US home page', () => {
 
   it('shows the closest sites to a chosen city', () => {
     cy.visit('/');
+    waitForVue();
     cy.get('[data-cy="city-select"]').select('Seattle, WA');
     cy.get('[data-cy="results"] li').should('have.length', 5);
     // SCREENSHOT: taken AFTER the assertion above, so the 5 results are
@@ -33,6 +45,7 @@ describe('UNESCO US home page', () => {
         });
       },
     });
+    waitForVue();
     cy.get('[data-cy="use-location"]').click();
     cy.get('[data-cy="results"] li').first().should('contain', 'Grand Canyon');
     cy.screenshot('flagstaff-az-results');
@@ -46,6 +59,7 @@ describe('UNESCO US home page', () => {
         });
       },
     });
+    waitForVue();
     cy.get('[data-cy="use-location"]').click();
     cy.get('[data-cy="status"]').should('contain', 'Pick a city');
     cy.screenshot('location-denied');
